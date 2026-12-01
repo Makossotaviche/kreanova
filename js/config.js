@@ -22,5 +22,5 @@ window.KREANOVA = {
 
   /* Mentions légales */
   responsable: "",      // nom du responsable de la publication
-  hebergeur: ""         // nom et adresse de l'hébergeur
+  hebergeur: "Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis" // nom et adresse de l'hébergeur
 };

@@ -1,0 +1,13 @@
+.git
+.gitignore
+.assetsignore
+.nojekyll
+.wrangler
+.vscode
+node_modules
+wrangler.jsonc
+README.md
+outils
+*.zip
+.env*
+.dev.vars*
