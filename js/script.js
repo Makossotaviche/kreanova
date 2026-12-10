@@ -183,5 +183,120 @@
     });
   });
 
+  /* Arrière-plan animé de l'accueil */
+  (function heroBackground() {
+    var hero = $("#accueil");
+    if (!hero) return;
+    var bg = document.createElement("div");
+    bg.className = "hero-bg";
+    bg.setAttribute("aria-hidden", "true");
+    bg.innerHTML = '<span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span><canvas></canvas>';
+    hero.insertBefore(bg, hero.firstChild);
+    var canvas = bg.querySelector("canvas"), ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var COLORS = ["188,198,220", "188,198,220", "188,198,220", "245,166,35", "120,160,255"];
+    var w = 1, h = 1, pts = [], link = 140, raf = 0, last = 0, t = 0;
+    var inView = true, pointer = { x: 0, y: 0, on: false };
+
+    function build() {
+      var n = Math.round(Math.min(80, Math.max(24, (w * h) / 17000)));
+      link = w < 700 ? 115 : 165;
+      pts = [];
+      for (var i = 0; i < n; i++) {
+        var a = Math.random() * Math.PI * 2, s = 7 + Math.random() * 15;
+        pts.push({
+          x: Math.random() * w, y: Math.random() * h, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+          r: 1.3 + Math.random() * 1.9, c: COLORS[(Math.random() * COLORS.length) | 0], ph: Math.random() * 6.28
+        });
+      }
+    }
+
+    function resize() {
+      var box = hero.getBoundingClientRect();
+      w = Math.max(1, box.width); h = Math.max(1, box.height);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      build();
+      frame(0, true);
+    }
+
+    function frame(dt, still) {
+      var i, j, p, q, dx, dy, d;
+      if (!still) {
+        t += dt;
+        for (i = 0; i < pts.length; i++) {
+          p = pts[i];
+          if (pointer.on) {
+            dx = p.x - pointer.x; dy = p.y - pointer.y; d = Math.sqrt(dx * dx + dy * dy);
+            if (d < 150 && d > 1) { p.x += (dx / d) * (150 - d) * 0.9 * dt; p.y += (dy / d) * (150 - d) * 0.9 * dt; }
+          }
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.x < -10) p.x = w + 10; else if (p.x > w + 10) p.x = -10;
+          if (p.y < -10) p.y = h + 10; else if (p.y > h + 10) p.y = -10;
+        }
+      }
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineWidth = 1;
+      for (i = 0; i < pts.length; i++) {
+        p = pts[i];
+        for (j = i + 1; j < pts.length; j++) {
+          q = pts[j]; dx = p.x - q.x; dy = p.y - q.y; d = dx * dx + dy * dy;
+          if (d < link * link) {
+            ctx.strokeStyle = "rgba(150,172,225," + ((1 - Math.sqrt(d) / link) * 0.5).toFixed(3) + ")";
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+          }
+        }
+        if (pointer.on) {
+          dx = p.x - pointer.x; dy = p.y - pointer.y; d = Math.sqrt(dx * dx + dy * dy);
+          if (d < 170) {
+            ctx.strokeStyle = "rgba(245,166,35," + ((1 - d / 170) * 0.55).toFixed(3) + ")";
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(pointer.x, pointer.y); ctx.stroke();
+          }
+        }
+      }
+      for (i = 0; i < pts.length; i++) {
+        p = pts[i];
+        var a = 0.7 + 0.3 * Math.sin(t * 1.3 + p.ph);
+        if (p.c.charAt(0) === "2") {
+          ctx.fillStyle = "rgba(" + p.c + "," + (a * 0.16).toFixed(3) + ")";
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 5, 0, 6.2832); ctx.fill();
+        }
+        ctx.fillStyle = "rgba(" + p.c + "," + a.toFixed(3) + ")";
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+      }
+    }
+
+    function tick(now) {
+      raf = 0;
+      if (!inView || document.hidden || reduce.matches) return;
+      frame(Math.min(0.05, (now - last) / 1000 || 0.016));
+      last = now;
+      raf = requestAnimationFrame(tick);
+    }
+    function start() {
+      if (raf || !inView || document.hidden || reduce.matches) return;
+      last = performance.now(); raf = requestAnimationFrame(tick);
+    }
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) { inView = entries[0].isIntersecting; if (inView) start(); }).observe(hero);
+    }
+    document.addEventListener("visibilitychange", start);
+    var onChange = function () { frame(0, true); start(); };
+    if (reduce.addEventListener) reduce.addEventListener("change", onChange);
+    hero.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") return;
+      var box = hero.getBoundingClientRect();
+      pointer.x = e.clientX - box.left; pointer.y = e.clientY - box.top; pointer.on = true;
+    });
+    hero.addEventListener("pointerleave", function () { pointer.on = false; });
+    var pending = 0;
+    function onResize() { if (!pending) pending = requestAnimationFrame(function () { pending = 0; resize(); start(); }); }
+    if ("ResizeObserver" in window) new ResizeObserver(onResize).observe(hero); else window.addEventListener("resize", onResize);
+    resize(); start();
+  })();
+
   $("#annee").textContent = new Date().getFullYear();
 })();
