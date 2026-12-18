@@ -141,7 +141,8 @@ class _ProjectsPageState extends State<ProjectsPage> {
     ('Gestion de stock et facturation', 'Produits, alertes de stock faible et préparation des factures.', 'assets/images/realisation-cricroc.webp', 'Web'),
     ('Boutique en ligne', 'Catalogue, recherche de produits et panier pour un commerce local.', 'assets/images/realisation-boutique.webp', 'Web'),
     ('Tableau de bord commercial', 'Indicateurs clés et graphiques de suivi des ventes mensuelles.', 'assets/images/demo-tableau-excel.svg', 'Office'),
-    ('Campagne promotionnelle', 'Création visuelle pour communiquer une offre sur les réseaux.', 'assets/images/realisation-design.webp', 'Design'),
+    ('Identité visuelle Mboka Café', 'Logo, emballage et supports imprimés pour une marque de café.', 'assets/images/realisation-design-mboka.webp', 'Design'),
+    ('Identité visuelle Solaé', 'Identité de marque et packaging pour des soins botaniques.', 'assets/images/realisation-design-solae.webp', 'Design'),
   ];
   @override
   Widget build(BuildContext context) {
