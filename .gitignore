@@ -5,3 +5,5 @@ Thumbs.db
 .env*
 node_modules/
 *.zip
+mobile/.dart_tool/
+mobile/build/

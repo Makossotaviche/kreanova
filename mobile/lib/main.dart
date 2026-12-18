@@ -141,7 +141,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
     ('Gestion de stock et facturation', 'Produits, alertes de stock faible et préparation des factures.', 'assets/images/realisation-cricroc.webp', 'Web'),
     ('Boutique en ligne', 'Catalogue, recherche de produits et panier pour un commerce local.', 'assets/images/realisation-boutique.webp', 'Web'),
     ('Tableau de bord commercial', 'Indicateurs clés et graphiques de suivi des ventes mensuelles.', 'assets/images/demo-tableau-excel.svg', 'Office'),
-    ('Campagne promotionnelle', 'Création visuelle pour communiquer une offre sur les réseaux.', 'assets/images/demo-campagne.svg', 'Design'),
+    ('Campagne promotionnelle', 'Création visuelle pour communiquer une offre sur les réseaux.', 'assets/images/realisation-design.webp', 'Design'),
   ];
   @override
   Widget build(BuildContext context) {
